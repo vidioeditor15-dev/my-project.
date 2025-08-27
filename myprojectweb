@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileBox Cloud - Upload • Convert • Compress • Download</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --secondary-blue: #3b82f6;
+            --light-blue: #dbeafe;
+            --dark-blue: #1e40af;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: #475569;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .header {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-blue);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-blue);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .main {
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .hero-feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-feature i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--light-blue);
+        }
+
+        /* File Upload Area */
+        .upload-section {
+            background: var(--bg-secondary);
+            padding: 3rem 0;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--border-color);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: var(--bg-primary);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-blue);
+            background: var(--light-blue);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--primary-blue);
+            margin-bottom: 1rem;
+        }
+
+        .upload-area h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--gray-200);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* File List */
+        .file-list {
+            margin-top: 2rem;
+        }
+
+        .file-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .file-details h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .file-details p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .action-btn.primary {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .action-btn.success {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .action-btn.warning {
+            background: var(--warning);
+            color: white;
+            border-color: var(--warning);
+        }
+
+        /* Tools Section */
+        .tools-section {
+            padding: 3rem 0;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .tool-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .tool-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .tool-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .tool-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* News Section */
+        .news-section {
+            background: var(--bg-secondary);
+            padding: 4rem 0;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .news-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .news-content {
+            padding: 1.5rem;
+        }
+
+        .news-date {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-title {
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .news-excerpt {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Ads Section */
+        .ads-section {
+            padding: 2rem 0;
+            background: var(--bg-tertiary);
+        }
+
+        .ads-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .ad-banner {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ad-banner:hover {
+            transform: scale(1.05);
+        }
+
+        .ad-banner h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .ad-banner p {
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .ad-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .ad-btn:hover {
+            background: white;
+            color: #333;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .comparison-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .comparison-item:last-child {
+            margin-bottom: 0;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 3rem 0;
+        }
+
+        .content-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .content-section p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            background: var(--bg-secondary);
+            padding: 3rem 0;
+        }
+
+        .feedback-list {
+            margin-top: 2rem;
+        }
+
+        .feedback-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-author {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .feedback-date {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .feedback-message {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+
+        .toast {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+
+        .toast.success .toast-icon {
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--error);
+        }
+
+        .toast.warning .toast-icon {
+            color: var(--warning);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--bg-primary);
+                border-top: 1px solid var(--border-color);
+                flex-direction: column;
+                padding: 1rem 0;
+            }
+
+            .nav-menu.active {
+                display: flex;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-features {
+                grid-template-columns: 1fr;
+            }
+
+            .file-item {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .file-actions {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .tools-grid,
+            .news-grid,
+            .ads-container {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+
+            .modal-content {
+                margin: 1rem;
+                width: calc(100% - 2rem);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .processing {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="#" class="logo">FileBox Cloud</a>
+                <ul class="nav-menu" id="nav-menu">
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="convert">Convert</a></li>
+                    <li><a href="#" class="nav-link" data-page="compress">Compress</a></li>
+                    <li><a href="#" class="nav-link" data-page="news">News</a></li>
+                    <li><a href="#" class="nav-link" data-page="contact">Contact</a></li>
+                </ul>
+                <div class="nav-controls">
+                    <button class="theme-toggle" id="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Home Page -->
+        <div class="page active" id="home">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="container">
+                    <h1 class="fade-in">Upload • Convert • Compress • Download</h1>
+                    <p class="fade-in">Platform cloud terpercaya untuk mengelola file Anda dengan mudah dan aman</p>
+                    
+                    <div class="hero-features">
+                        <div class="hero-feature fade-in">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Cepat</h3>
+                            <p>Drag & drop file dengan mudah</p>
+                        </div>
+                        <div class="hero-feature fade-in">
+                            <i class="fas fa-exchange-alt"></i>
+                            <h3>Konversi Format</h3>
+                            <p>Ubah format file sesuai kebutuhan</p>
+                        </div>
+                        <div class="hero-feature fade-in">
+                            <i class="fas fa-compress-arrows-alt"></i>
+                            <h3>Kompresi File</h3>
+                            <p>Kurangi ukuran tanpa kehilangan kualitas</p>
+                        </div>
+                        <div class="hero-feature fade-in">
+                            <i class="fas fa-download"></i>
+                            <h3>Download Mudah</h3>
+                            <p>Unduh file kapan saja dengan link unik</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="container">
+                    <div class="upload-area" id="upload-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Drag & Drop File Anda Di Sini</h3>
+                        <p>Atau klik tombol di bawah untuk memilih file</p>
+                        <button class="upload-btn" onclick="document.getElementById('file-input').click()">
+                            <i class="fas fa-plus"></i> Pilih File
+                        </button>
+                        <input type="file" id="file-input" class="file-input" multiple>
+                    </div>
+
+                    <div class="progress-container" id="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="progress-text">Uploading... 0%</div>
+                    </div>
+
+                    <div class="file-list" id="file-list"></div>
+                </div>
+            </section>
+
+            <!-- Ads Section -->
+            <section class="ads-section">
+                <div class="container">
+                    <div class="ads-container">
+                        <div class="ad-banner">
+                            <h3>🚀 Premium Storage</h3>
+                            <p>Upgrade ke akun premium dan dapatkan 100GB storage gratis!</p>
+                            <a href="#" class="ad-btn">Upgrade Sekarang</a>
+                        </div>
+                        <div class="ad-banner" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <h3>📱 Mobile App</h3>
+                            <p>Download aplikasi mobile kami untuk akses yang lebih mudah</p>
+                            <a href="#" class="ad-btn">Download App</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- News Section -->
+            <section class="news-section">
+                <div class="container">
+                    <h2>Berita & Informasi Terkini</h2>
+                    <div class="news-grid" id="news-grid">
+                        <!-- News items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Convert Page -->
+        <div class="page" id="convert">
+            <section class="tools-section">
+                <div class="container">
+                    <h2>Konversi File</h2>
+                    <p style="text-align: center; color: var(--text-secondary); margin-bottom: 3rem;">
+                        Ubah format file Anda dengan mudah dan cepat
+                    </p>
+                    
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h3>Video ke Audio</h3>
+                            <p>Konversi file video MP4 menjadi audio MP3 berkualitas tinggi</p>
+                            <button class="action-btn primary" onclick="openConvertModal('video-audio')">
+                                Mulai Konversi
+                            </button>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <h3>PDF ke Word</h3>
+                            <p>Ubah dokumen PDF menjadi file Word yang dapat diedit</p>
+                            <button class="action-btn primary" onclick="openConvertModal('pdf-word')">
+                                Mulai Konversi
+                            </button>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            <h3>PNG ke JPG</h3>
+                            <p>Konversi gambar PNG menjadi format JPG yang lebih ringan</p>
+                            <button class="action-btn primary" onclick="openConvertModal('png-jpg')">
+                                Mulai Konversi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Compress Page -->
+        <div class="page" id="compress">
+            <section class="tools-section">
+                <div class="container">
+                    <h2>Kompresi File</h2>
+                    <p style="text-align: center; color: var(--text-secondary); margin-bottom: 3rem;">
+                        Kurangi ukuran file tanpa mengurangi kualitas secara signifikan
+                    </p>
+                    
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h3>Kompresi Video</h3>
+                            <p>Kurangi ukuran video hingga 80% dengan kualitas yang tetap baik</p>
+                            <button class="action-btn primary" onclick="openCompressModal('video')">
+                                Kompres Video
+                            </button>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            <h3>Kompresi Gambar</h3>
+                            <p>Optimalkan ukuran foto JPEG/PNG dengan pilihan kualitas</p>
+                            <button class="action-btn primary" onclick="openCompressModal('image')">
+                                Kompres Gambar
+                            </button>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-file-archive"></i>
+                            </div>
+                            <h3>Kompresi Dokumen</h3>
+                            <p>Kurangi ukuran file PDF dan dokumen lainnya</p>
+                            <button class="action-btn primary" onclick="openCompressModal('document')">
+                                Kompres Dokumen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- News Page -->
+        <div class="page" id="news">
+            <section class="content-section">
+                <div class="container">
+                    <h2>Berita & Pengumuman</h2>
+                    <div class="news-grid" id="news-page-grid">
+                        <!-- News items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Contact Page -->
+        <div class="page" id="contact">
+            <section class="content-section">
+                <div class="container">
+                    <h2>Hubungi Kami</h2>
+                    <p style="text-align: center; margin-bottom: 3rem;">Ada pertanyaan atau saran? Kami siap membantu Anda!</p>
+                    
+                    <form class="contact-form" id="contact-form">
+                        <div class="form-group">
+                            <label for="contact-name">Nama Lengkap</label>
+                            <input type="text" id="contact-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-email">Email</label>
+                            <input type="email" id="contact-email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-message">Pesan</label>
+                            <textarea id="contact-message" name="message" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> Kirim Pesan
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Feedback Section -->
+            <section class="feedback-section">
+                <div class="container">
+                    <h2>Ulasan & Saran Pengguna</h2>
+                    <div class="feedback-list" id="feedback-list">
+                        <!-- Feedback items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Convert Modal -->
+    <div class="modal" id="convert-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="convert-modal-title">Konversi File</h3>
+                <button class="modal-close" onclick="closeModal('convert-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="convert-file">Pilih File</label>
+                <input type="file" id="convert-file" accept="*/*">
+            </div>
+            <div class="form-group">
+                <label for="convert-format">Format Output</label>
+                <select id="convert-format">
+                    <option value="">Pilih format...</option>
+                </select>
+            </div>
+            <button class="submit-btn" onclick="processConversion()">
+                <i class="fas fa-exchange-alt"></i> Mulai Konversi
+            </button>
+        </div>
+    </div>
+
+    <!-- Compress Modal -->
+    <div class="modal" id="compress-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="compress-modal-title">Kompresi File</h3>
+                <button class="modal-close" onclick="closeModal('compress-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="compress-file">Pilih File</label>
+                <input type="file" id="compress-file" accept="*/*">
+            </div>
+            <div class="form-group">
+                <label for="compress-quality">Kualitas</label>
+                <select id="compress-quality">
+                    <option value="high">Tinggi (80%)</option>
+                    <option value="medium" selected>Sedang (60%)</option>
+                    <option value="low">Rendah (40%)</option>
+                </select>
+            </div>
+            <div class="comparison-box" id="compression-preview" style="display: none;">
+                <h4>Perbandingan Ukuran:</h4>
+                <div class="comparison-item">
+                    <span>Ukuran Asli:</span>
+                    <span id="original-size">-</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Ukuran Setelah Kompresi:</span>
+                    <span id="compressed-size">-</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Penghematan:</span>
+                    <span id="savings">-</span>
+                </div>
+            </div>
+            <button class="submit-btn" onclick="processCompression()">
+                <i class="fas fa-compress-arrows-alt"></i> Mulai Kompresi
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // Global variables
+        let uploadedFiles = [];
+        let currentTheme = 'light';
+        let currentConvertType = '';
+        let currentCompressType = '';
+        let newsData = [];
+        let feedbackData = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            loadStoredFiles();
+            loadNewsData();
+            loadFeedbackData();
+        });
+
+        function initializeApp() {
+            // Theme toggle
+            const themeToggle = document.getElementById('theme-toggle');
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+
+            themeToggle.addEventListener('click', function() {
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                setTheme(newTheme);
+            });
+
+            // Mobile menu toggle
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+            const navMenu = document.getElementById('nav-menu');
+
+            mobileMenuToggle.addEventListener('click', function() {
+                navMenu.classList.toggle('active');
+            });
+
+            // Navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Close mobile menu
+                    navMenu.classList.remove('active');
+                });
+            });
+
+            // File upload
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                handleFileUpload(files);
+            });
+
+            fileInput.addEventListener('change', function(e) {
+                handleFileUpload(this.files);
+            });
+
+            // Contact form
+            const contactForm = document.getElementById('contact-form');
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const feedback = {
+                    id: Date.now(),
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    message: formData.get('message'),
+                    date: new Date()
+                };
+                
+                feedbackData.push(feedback);
+                saveFeedbackData();
+                displayFeedback();
+                
+                showToast('Pesan berhasil dikirim! Terima kasih atas feedback Anda.', 'success');
+                this.reset();
+            });
+
+            // Compress file preview
+            const compressFile = document.getElementById('compress-file');
+            compressFile.addEventListener('change', function(e) {
+                if (this.files[0]) {
+                    showCompressionPreview(this.files[0]);
+                }
+            });
+        }
+
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.body.setAttribute('data-theme', theme);
+            const themeIcon = document.querySelector('#theme-toggle i');
+            themeIcon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            localStorage.setItem('theme', theme);
+        }
+
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function handleFileUpload(files) {
+            if (files.length === 0) return;
+
+            const progressContainer = document.getElementById('progress-container');
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+
+            progressContainer.style.display = 'block';
+
+            // Simulate upload progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Add files to list
+                    Array.from(files).forEach(file => {
+                        const fileData = {
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            uploadDate: new Date(),
+                            shareLink: generateShareLink(),
+                            originalFile: file
+                        };
+                        uploadedFiles.push(fileData);
+                        addFileToList(fileData);
+                    });
+
+                    saveFilesToStorage();
+                    showToast(`${files.length} file berhasil diupload!`, 'success');
+                    
+                    setTimeout(() => {
+                        progressContainer.style.display = 'none';
+                        progressFill.style.width = '0%';
+                    }, 1000);
+                }
+
+                progressFill.style.width = progress + '%';
+                progressText.textContent = `Uploading... ${Math.round(progress)}%`;
+            }, 200);
+        }
+
+        function addFileToList(fileData) {
+            const fileList = document.getElementById('file-list');
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item fade-in';
+            fileItem.setAttribute('data-file-id', fileData.id);
+            
+            const downloadButtons = fileData.convertedFile || fileData.compressedFile ? 
+                `<a href="#" class="action-btn success" onclick="downloadProcessedFile('${fileData.id}')">
+                    <i class="fas fa-download"></i> Download Hasil
+                </a>` : '';
+
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-icon">
+                        <i class="${getFileIcon(fileData.type)}"></i>
+                    </div>
+                    <div class="file-details">
+                        <h4>${fileData.name}</h4>
+                        <p>${formatFileSize(fileData.size)} • ${formatDate(fileData.uploadDate)}</p>
+                        ${fileData.shareLink ? `<p style="font-size: 0.75rem; color: var(--primary-blue);">Link: ${fileData.shareLink}</p>` : ''}
+                    </div>
+                </div>
+                <div class="file-actions">
+                    <a href="#" class="action-btn" onclick="downloadOriginalFile('${fileData.id}')">
+                        <i class="fas fa-download"></i> Download Asli
+                    </a>
+                    ${downloadButtons}
+                    <a href="#" class="action-btn" onclick="shareFile('${fileData.id}')">
+                        <i class="fas fa-share"></i> Share
+                    </a>
+                    <a href="#" class="action-btn" onclick="deleteFile('${fileData.id}')">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                </div>
+            `;
+            fileList.appendChild(fileItem);
+        }
+
+        function getFileIcon(type) {
+            if (type.startsWith('image/')) return 'fas fa-image';
+            if (type.startsWith('video/')) return 'fas fa-video';
+            if (type.startsWith('audio/')) return 'fas fa-music';
+            if (type.includes('pdf')) return 'fas fa-file-pdf';
+            if (type.includes('word') || type.includes('document')) return 'fas fa-file-word';
+            if (type.includes('excel') || type.includes('spreadsheet')) return 'fas fa-file-excel';
+            return 'fas fa-file';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatDate(date) {
+            return new Intl.DateTimeFormat('id-ID', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+
+        function generateShareLink() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < 8; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `fileboxcloud.com/file/${result}`;
+        }
+
+        function downloadOriginalFile(fileId) {
+            const file = uploadedFiles.find(f => f.id == fileId);
+            if (file && file.originalFile) {
+                const url = URL.createObjectURL(file.originalFile);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`Downloading ${file.name}...`, 'success');
+            }
+        }
+
+        function downloadProcessedFile(fileId) {
+            const file = uploadedFiles.find(f => f.id == fileId);
+            if (file && (file.convertedFile || file.compressedFile)) {
+                const processedFile = file.convertedFile || file.compressedFile;
+                const url = URL.createObjectURL(processedFile);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = processedFile.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`Downloading ${processedFile.name}...`, 'success');
+            }
+        }
+
+        function shareFile(fileId) {
+            const file = uploadedFiles.find(f => f.id == fileId);
+            if (file) {
+                navigator.clipboard.writeText(file.shareLink).then(() => {
+                    showToast(`Link berbagi disalin: ${file.shareLink}`, 'success');
+                });
+            }
+        }
+
+        function deleteFile(fileId) {
+            if (confirm('Apakah Anda yakin ingin menghapus file ini?')) {
+                uploadedFiles = uploadedFiles.filter(f => f.id != fileId);
+                const fileElement = document.querySelector(`[data-file-id="${fileId}"]`);
+                if (fileElement) {
+                    fileElement.remove();
+                }
+                saveFilesToStorage();
+                showToast('File berhasil dihapus!', 'success');
+            }
+        }
+
+        // News Management
+        function loadNewsData() {
+            const stored = localStorage.getItem('fileboxNews');
+            if (stored) {
+                newsData = JSON.parse(stored);
+            } else {
+                // Default news data
+                newsData = [
+                    {
+                        id: 1,
+                        title: 'FileBox Cloud Meluncurkan Fitur Kompresi Video Terbaru',
+                        excerpt: 'Kini Anda dapat mengompres video hingga 80% tanpa kehilangan kualitas yang signifikan. Fitur ini menggunakan teknologi AI terdepan.',
+                        date: new Date('2024-01-15'),
+                        icon: 'fas fa-video'
+                    },
+                    {
+                        id: 2,
+                        title: 'Update Keamanan: Enkripsi End-to-End untuk Semua File',
+                        excerpt: 'Kami telah mengimplementasikan enkripsi end-to-end untuk memastikan keamanan file Anda. Data Anda sekarang lebih aman dari sebelumnya.',
+                        date: new Date('2024-01-10'),
+                        icon: 'fas fa-shield-alt'
+                    },
+                    {
+                        id: 3,
+                        title: 'Konversi PDF ke Word Kini Lebih Akurat',
+                        excerpt: 'Algoritma konversi kami telah ditingkatkan untuk memberikan hasil yang lebih akurat dalam mengonversi PDF ke format Word.',
+                        date: new Date('2024-01-05'),
+                        icon: 'fas fa-file-pdf'
+                    }
+                ];
+                saveNewsData();
+            }
+            displayNews();
+        }
+
+        function saveNewsData() {
+            localStorage.setItem('fileboxNews', JSON.stringify(newsData));
+        }
+
+        function displayNews() {
+            const newsGrid = document.getElementById('news-grid');
+            const newsPageGrid = document.getElementById('news-page-grid');
+            
+            const newsHTML = newsData.map(news => `
+                <div class="news-card fade-in">
+                    <div class="news-image">
+                        <i class="${news.icon}"></i>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-date">${formatDate(new Date(news.date))}</div>
+                        <h3 class="news-title">${news.title}</h3>
+                        <p class="news-excerpt">${news.excerpt}</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            newsGrid.innerHTML = newsHTML;
+            newsPageGrid.innerHTML = newsHTML;
+        }
+
+        // Feedback Management
+        function loadFeedbackData() {
+            const stored = localStorage.getItem('fileboxFeedback');
+            if (stored) {
+                feedbackData = JSON.parse(stored).map(item => ({
+                    ...item,
+                    date: new Date(item.date)
+                }));
+            } else {
+                // Default feedback data
+                feedbackData = [
+                    {
+                        id: 1,
+                        name: 'Ahmad Rizki',
+                        email: 'ahmad@email.com',
+                        message: 'FileBox Cloud sangat membantu pekerjaan saya! Fitur konversi PDF ke Word bekerja dengan sempurna.',
+                        date: new Date('2024-01-12')
+                    },
+                    {
+                        id: 2,
+                        name: 'Sari Dewi',
+                        email: 'sari@email.com',
+                        message: 'Interface yang sangat user-friendly dan proses upload yang cepat. Terima kasih FileBox Cloud!',
+                        date: new Date('2024-01-08')
+                    }
+                ];
+                saveFeedbackData();
+            }
+            displayFeedback();
+        }
+
+        function saveFeedbackData() {
+            localStorage.setItem('fileboxFeedback', JSON.stringify(feedbackData));
+        }
+
+        function displayFeedback() {
+            const feedbackList = document.getElementById('feedback-list');
+            
+            const feedbackHTML = feedbackData.map(feedback => `
+                <div class="feedback-item fade-in">
+                    <div class="feedback-header">
+                        <div class="feedback-author">${feedback.name}</div>
+                        <div class="feedback-date">${formatDate(feedback.date)}</div>
+                    </div>
+                    <div class="feedback-message">${feedback.message}</div>
+                </div>
+            `).join('');
+            
+            feedbackList.innerHTML = feedbackHTML;
+        }
+
+        // Conversion and Compression functions
+        function openConvertModal(type) {
+            currentConvertType = type;
+            const modal = document.getElementById('convert-modal');
+            const title = document.getElementById('convert-modal-title');
+            const formatSelect = document.getElementById('convert-format');
+
+            formatSelect.innerHTML = '<option value="">Pilih format...</option>';
+
+            switch(type) {
+                case 'video-audio':
+                    title.textContent = 'Konversi Video ke Audio';
+                    formatSelect.innerHTML += '<option value="mp3">MP3</option><option value="wav">WAV</option>';
+                    document.getElementById('convert-file').accept = 'video/*';
+                    break;
+                case 'pdf-word':
+                    title.textContent = 'Konversi PDF ke Word';
+                    formatSelect.innerHTML += '<option value="docx">DOCX</option><option value="doc">DOC</option>';
+                    document.getElementById('convert-file').accept = '.pdf';
+                    break;
+                case 'png-jpg':
+                    title.textContent = 'Konversi PNG ke JPG';
+                    formatSelect.innerHTML += '<option value="jpg">JPG</option><option value="jpeg">JPEG</option>';
+                    document.getElementById('convert-file').accept = '.png';
+                    break;
+            }
+
+            openModal('convert-modal');
+        }
+
+        function openCompressModal(type) {
+            currentCompressType = type;
+            const modal = document.getElementById('compress-modal');
+            const title = document.getElementById('compress-modal-title');
+
+            switch(type) {
+                case 'video':
+                    title.textContent = 'Kompresi Video';
+                    document.getElementById('compress-file').accept = 'video/*';
+                    break;
+                case 'image':
+                    title.textContent = 'Kompresi Gambar';
+                    document.getElementById('compress-file').accept = 'image/*';
+                    break;
+                case 'document':
+                    title.textContent = 'Kompresi Dokumen';
+                    document.getElementById('compress-file').accept = '.pdf,.doc,.docx';
+                    break;
+            }
+
+            openModal('compress-modal');
+        }
+
+        function showCompressionPreview(file) {
+            const preview = document.getElementById('compression-preview');
+            const quality = document.getElementById('compress-quality').value;
+            const compressionRates = { high: 0.8, medium: 0.6, low: 0.4 };
+            const compressedSize = file.size * compressionRates[quality];
+            const savings = ((file.size - compressedSize) / file.size * 100).toFixed(1);
+
+            document.getElementById('original-size').textContent = formatFileSize(file.size);
+            document.getElementById('compressed-size').textContent = formatFileSize(compressedSize);
+            document.getElementById('savings').textContent = `${savings}%`;
+
+            preview.style.display = 'block';
+        }
+
+        function processConversion() {
+            const file = document.getElementById('convert-file').files[0];
+            const format = document.getElementById('convert-format').value;
+
+            if (!file || !format) {
+                showToast('Pilih file dan format terlebih dahulu!', 'error');
+                return;
+            }
+
+            // Simulate conversion process
+            const submitBtn = document.querySelector('#convert-modal .submit-btn');
+            submitBtn.classList.add('processing');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            
+            showToast('Memulai konversi...', 'warning');
+            
+            setTimeout(() => {
+                // Create simulated converted file
+                const convertedFileName = file.name.replace(/\.[^/.]+$/, '') + '.' + format;
+                const convertedBlob = new Blob([file], { type: getConvertedMimeType(format) });
+                Object.defineProperty(convertedBlob, 'name', { value: convertedFileName });
+
+                const fileData = {
+                    id: Date.now() + Math.random(),
+                    name: convertedFileName,
+                    size: file.size * 0.8, // Simulate size change
+                    type: getConvertedMimeType(format),
+                    uploadDate: new Date(),
+                    shareLink: generateShareLink(),
+                    originalFile: file,
+                    convertedFile: convertedBlob
+                };
+
+                uploadedFiles.push(fileData);
+                addFileToList(fileData);
+                saveFilesToStorage();
+                closeModal('convert-modal');
+                
+                submitBtn.classList.remove('processing');
+                submitBtn.innerHTML = '<i class="fas fa-exchange-alt"></i> Mulai Konversi';
+                
+                showToast(`File berhasil dikonversi ke ${format.toUpperCase()}!`, 'success');
+            }, 3000);
+        }
+
+        function processCompression() {
+            const file = document.getElementById('compress-file').files[0];
+            const quality = document.getElementById('compress-quality').value;
+
+            if (!file) {
+                showToast('Pilih file terlebih dahulu!', 'error');
+                return;
+            }
+
+            // Simulate compression process
+            const submitBtn = document.querySelector('#compress-modal .submit-btn');
+            submitBtn.classList.add('processing');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            
+            showToast('Memulai kompresi...', 'warning');
+            
+            setTimeout(() => {
+                const compressionRates = { high: 0.8, medium: 0.6, low: 0.4 };
+                const compressedSize = file.size * compressionRates[quality];
+
+                // Create simulated compressed file
+                const compressedFileName = 'compressed_' + file.name;
+                const compressedBlob = new Blob([file.slice(0, compressedSize)], { type: file.type });
+                Object.defineProperty(compressedBlob, 'name', { value: compressedFileName });
+
+                const fileData = {
+                    id: Date.now() + Math.random(),
+                    name: compressedFileName,
+                    size: compressedSize,
+                    type: file.type,
+                    uploadDate: new Date(),
+                    shareLink: generateShareLink(),
+                    originalFile: file,
+                    compressedFile: compressedBlob,
+                    originalSize: file.size
+                };
+
+                uploadedFiles.push(fileData);
+                addFileToList(fileData);
+                saveFilesToStorage();
+                closeModal('compress-modal');
+                
+                submitBtn.classList.remove('processing');
+                submitBtn.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Mulai Kompresi';
+                
+                const savedSpace = ((file.size - compressedSize) / file.size * 100).toFixed(1);
+                showToast(`File berhasil dikompres! Menghemat ${savedSpace}% ruang penyimpanan.`, 'success');
+            }, 3000);
+        }
+
+        function getConvertedMimeType(format) {
+            const mimeTypes = {
+                'mp3': 'audio/mpeg',
+                'wav': 'audio/wav',
+                'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'doc': 'application/msword',
+                'jpg': 'image/jpeg',
+                'jpeg': 'image/jpeg'
+            };
+            return mimeTypes[format] || 'application/octet-stream';
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            // Reset forms
+            if (modalId === 'convert-modal') {
+                document.getElementById('convert-file').value = '';
+                document.getElementById('convert-format').value = '';
+            }
+            if (modalId === 'compress-modal') {
+                document.getElementById('compress-file').value = '';
+                document.getElementById('compression-preview').style.display = 'none';
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle'
+            };
+
+            toast.innerHTML = `
+                <i class="toast-icon ${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function saveFilesToStorage() {
+            // Only save file metadata, not the actual file objects
+            const fileMetadata = uploadedFiles.map(file => ({
+                id: file.id,
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                uploadDate: file.uploadDate,
+                shareLink: file.shareLink,
+                originalSize: file.originalSize
+            }));
+            localStorage.setItem('fileboxFiles', JSON.stringify(fileMetadata));
+        }
+
+        function loadStoredFiles() {
+            const stored = localStorage.getItem('fileboxFiles');
+            if (stored) {
+                const fileMetadata = JSON.parse(stored);
+                fileMetadata.forEach(file => {
+                    file.uploadDate = new Date(file.uploadDate);
+                    // Note: We can't restore the actual file objects from localStorage
+                    // This is just for demonstration of the file list UI
+                    uploadedFiles.push(file);
+                    addFileToList(file);
+                });
+            }
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // Update compression preview when quality changes
+        document.getElementById('compress-quality').addEventListener('change', function() {
+            const file = document.getElementById('compress-file').files[0];
+            if (file) {
+                showCompressionPreview(file);
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9758264cd0205d0f',t:'MTc1NjI2MTg1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
